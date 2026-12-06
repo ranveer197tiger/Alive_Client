@@ -70,6 +70,23 @@ jobs:
           cp patches/PearlMacroModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/PearlMacroModule.java
           cp patches/AutoCartModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/AutoCartModule.java
           cp patches/AutoMaceModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/AutoMaceModule.java
+          cp patches/KillAuraModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/KillAuraModule.java
+          python3 - <<'PY'
+          from pathlib import Path
+
+          matches = list(Path("extracted/AliveClient/src/main/java").rglob("ModuleManager.java"))
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one ModuleManager.java, found {len(matches)}")
+          path = matches[0]
+          source = path.read_text()
+          anchor = "register(new AimbotModule());"
+          if "register(new KillAuraModule());" not in source:
+              if source.count(anchor) != 1:
+                  raise SystemExit("Could not uniquely find Aimbot registration in ModuleManager.java")
+              source = source.replace(anchor, anchor + "\\n        register(new KillAuraModule());")
+              path.write_text(source)
+          print(f"Registered Kill Aura in {path}")
+          PY
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
