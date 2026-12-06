@@ -43,6 +43,12 @@ jobs:
               "AutoCartModule.java": [
                   ("cart.getPos()", "cart.getEntityPos()"),
               ],
+              "ClientPlayNetworkHandlerMixin.java": [
+                  ("import net.minecraft.client.network.ClientPlayNetworkHandler;",
+                   "import net.minecraft.client.network.ClientCommonNetworkHandler;"),
+                  ("@Mixin(ClientPlayNetworkHandler.class)",
+                   "@Mixin(ClientCommonNetworkHandler.class)"),
+              ],
           }
 
           for filename, pairs in replacements.items():
