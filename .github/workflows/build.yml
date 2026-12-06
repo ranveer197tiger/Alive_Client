@@ -20,8 +20,9 @@ jobs:
 
       - name: Extract project archive
         run: |
-          unzip -o AliveClient -d .
-          test -f AliveClient/build.gradle
+          mkdir extracted
+          unzip -o AliveClient -d extracted
+          test -f extracted/AliveClient/build.gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -29,13 +30,13 @@ jobs:
           gradle-version: '8.14'
 
       - name: Build JAR
-        working-directory: AliveClient
+        working-directory: extracted/AliveClient
         run: gradle build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: AliveClient-JAR
-          path: AliveClient/build/libs/*.jar
+          path: extracted/AliveClient/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
