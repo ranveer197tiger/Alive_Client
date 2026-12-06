@@ -24,6 +24,41 @@ jobs:
           unzip -o AliveClient -d extracted
           test -f extracted/AliveClient/build.gradle
 
+      - name: Patch Minecraft 1.21.11 API changes
+        working-directory: extracted/AliveClient
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          replacements = {
+              "OptimizationModule.java": [
+                  ("net.minecraft.client.option.ParticlesMode", "net.minecraft.particle.ParticlesMode"),
+              ],
+              "AutoCrystalModule.java": [
+                  ("crystal.getPos()", "crystal.getEntityPos()"),
+              ],
+              "ElytraWindChargeModule.java": [
+                  ("mc.player.getPos()", "mc.player.getEntityPos()"),
+              ],
+              "AutoCartModule.java": [
+                  ("cart.getPos()", "cart.getEntityPos()"),
+              ],
+          }
+
+          for filename, pairs in replacements.items():
+              matches = list(Path("src/main/java").rglob(filename))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected exactly one {filename}, found {len(matches)}")
+              path = matches[0]
+              source = path.read_text()
+              for old, new in pairs:
+                  if old not in source:
+                      raise SystemExit(f"Expected text not found in {path}: {old}")
+                  source = source.replace(old, new)
+              path.write_text(source)
+              print(f"Patched {path}")
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
