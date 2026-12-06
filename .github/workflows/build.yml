@@ -83,7 +83,7 @@ jobs:
           if "register(new KillAuraModule());" not in source:
               if source.count(anchor) != 1:
                   raise SystemExit("Could not uniquely find Aimbot registration in ModuleManager.java")
-              source = source.replace(anchor, anchor + "\\n        register(new KillAuraModule());")
+              source = source.replace(anchor, anchor + "\n        register(new KillAuraModule());")
               path.write_text(source)
           print(f"Registered Kill Aura in {path}")
           PY
