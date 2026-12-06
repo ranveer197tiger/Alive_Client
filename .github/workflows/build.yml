@@ -65,6 +65,12 @@ jobs:
               print(f"Patched {path}")
           PY
 
+      - name: Apply requested module fixes
+        run: |
+          cp patches/PearlMacroModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/PearlMacroModule.java
+          cp patches/AutoCartModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/AutoCartModule.java
+          cp patches/AutoMaceModule.java extracted/AliveClient/src/main/java/com/alivemc/client/module/impl/AutoMaceModule.java
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
