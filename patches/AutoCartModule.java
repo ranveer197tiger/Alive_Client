@@ -86,7 +86,7 @@ public final class AutoCartModule extends MacroModule {
         double bestDist = Double.MAX_VALUE;
         Vec3d center = Vec3d.ofCenter(pos);
         for (TntMinecartEntity entity : mc.world.getEntitiesByClass(TntMinecartEntity.class, area, e -> true)) {
-            double dist = entity.getPos().distanceTo(center);
+            double dist = entity.getEntityPos().distanceTo(center);
             if (dist < bestDist) { best = entity; bestDist = dist; }
         }
         return best;
