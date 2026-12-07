@@ -5,9 +5,10 @@ import com.alivemc.client.module.MacroModule;
 import com.alivemc.client.setting.NumSetting;
 import com.alivemc.client.util.Combat;
 import com.alivemc.client.util.Inv;
-import com.alivemc.client.util.Rot;
 import com.alivemc.client.util.Scheduler;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.util.Hand;
 
 /** Throws a pearl straight up, then a wind charge straight up after a configurable delay. */
@@ -20,7 +21,7 @@ public final class PearlMacroModule extends MacroModule {
 
     @Override
     protected void run() {
-        if (mc.player == null || mc.world == null) {
+        if (mc.player == null || mc.world == null || mc.getNetworkHandler() == null) {
             finish();
             return;
         }
@@ -33,24 +34,53 @@ public final class PearlMacroModule extends MacroModule {
         }
 
         int previous = Inv.current();
-        float yaw = mc.player.getYaw();
 
-        // First throw the pearl vertically upward.
+        // Keep the server-side upward rotation in place until the use packet has been processed.
         Inv.select(pearl);
-        Rot.spoof(yaw, -90.0f, () -> Combat.use(Hand.MAIN_HAND));
+        useLookingStraightUp();
 
-        // Throw the wind charge vertically upward along the same aim direction.
         Scheduler.in(Math.max(1, delay.asInt()), () -> {
-            if (mc.player == null || mc.world == null) {
+            if (mc.player == null || mc.world == null || mc.getNetworkHandler() == null) {
                 finish();
                 return;
             }
+
             Inv.select(charge);
-            Rot.spoof(yaw, -90.0f, () -> Combat.use(Hand.MAIN_HAND));
-            Scheduler.in(1, () -> {
-                if (mc.player != null) Inv.select(previous);
+            useLookingStraightUp();
+
+            Scheduler.in(2, () -> {
+                if (mc.player != null) {
+                    Inv.select(previous);
+                }
                 finish();
             });
         });
+    }
+
+    private void useLookingStraightUp() {
+        ClientPlayerEntity player = mc.player;
+        if (player == null || mc.getNetworkHandler() == null) {
+            return;
+        }
+
+        float oldYaw = player.getYaw();
+        float oldPitch = player.getPitch();
+
+        // Send only a server rotation; do not move the local camera.
+        sendLook(player, oldYaw, -90.0f);
+        Combat.use(Hand.MAIN_HAND);
+
+        // Restore after a tick instead of immediately racing the item-use packet.
+        Scheduler.in(1, () -> {
+            if (mc.player == player && mc.getNetworkHandler() != null) {
+                sendLook(player, oldYaw, oldPitch);
+            }
+        });
+    }
+
+    private static void sendLook(ClientPlayerEntity player, float yaw, float pitch) {
+        mc.getNetworkHandler().sendPacket(
+                new PlayerMoveC2SPacket.LookAndOnGround(
+                        yaw, pitch, player.isOnGround(), player.horizontalCollision));
     }
 }
