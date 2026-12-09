@@ -15,11 +15,14 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import java.util.HashSet;
+import java.util.Set;
 
 /** Places a rail and TNT minecart, ignites the cart, then shoots it with a loaded crossbow. */
 public final class AutoCartModule extends MacroModule {
     private final NumSetting stepDelay = add(new NumSetting("Step Delay (ticks)", 1, 1, 5, 1));
     private int previousSlot;
+    private final Set<Integer> cartsPresentBeforePlacement = new HashSet<>();
 
     public AutoCartModule() {
         super("Auto Cart", "Places rail + TNT cart, ignites it, then shoots it with a crossbow.", Category.MACE);
@@ -44,6 +47,13 @@ public final class AutoCartModule extends MacroModule {
 
         previousSlot = Inv.current();
         BlockPos railPos = hit.getBlockPos().offset(hit.getSide());
+        // Remember carts already in the placement area so we never ignite or shoot an old cart.
+        cartsPresentBeforePlacement.clear();
+        Box placementArea = new Box(railPos).expand(1.5);
+        for (TntMinecartEntity cart : mc.world.getEntitiesByClass(
+                TntMinecartEntity.class, placementArea, e -> true)) {
+            cartsPresentBeforePlacement.add(cart.getId());
+        }
         Inv.select(rail);
         Combat.interact(hit.getBlockPos(), hit.getSide());
 
@@ -85,7 +95,8 @@ public final class AutoCartModule extends MacroModule {
         TntMinecartEntity best = null;
         double bestDist = Double.MAX_VALUE;
         Vec3d center = Vec3d.ofCenter(pos);
-        for (TntMinecartEntity entity : mc.world.getEntitiesByClass(TntMinecartEntity.class, area, e -> true)) {
+        for (TntMinecartEntity entity : mc.world.getEntitiesByClass(
+                TntMinecartEntity.class, area, e -> !cartsPresentBeforePlacement.contains(e.getId()))) {
             double dist = entity.getEntityPos().distanceTo(center);
             if (dist < bestDist) { best = entity; bestDist = dist; }
         }
