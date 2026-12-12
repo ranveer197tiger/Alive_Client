@@ -1,0 +1,36 @@
+name: Build CorzClient + AutoCart
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'corz-autocart/**'
+      - '.github/workflows/corz-autocart.yml'
+    branches: [ main, master ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: corz-autocart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify required inputs
+        run: |
+          test -f libs/CorzClient-Built.jar
+          test -f src/main/java/com/example/autocart/AutoCart.java
+          test -f src/main/java/com/example/autocart/AutoCartClient.java
+      - name: Build merged client JAR
+        run: gradle build --no-daemon
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: CorzClient-AutoCart-Minecraft-1.21.11
+          path: corz-autocart/build/libs/corzclient-autocart-*.jar
+          if-no-files-found: error
