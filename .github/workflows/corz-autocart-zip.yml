@@ -1,9 +1,9 @@
-name: Build CorzClient + AutoCart from ZIP
+name: Build CorzClient + AutoCart from ZIP parts
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Corz-AutoCart-Integration.zip'
+      - 'Corz-AutoCart-Integration.zip.part-*'
       - '.github/workflows/corz-autocart-zip.yml'
     branches: [ main, master ]
 permissions:
@@ -20,9 +20,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Extract integration project
+      - name: Reassemble and extract project
         run: |
-          test -f Corz-AutoCart-Integration.zip
+          test -f Corz-AutoCart-Integration.zip.part-00
+          test -f Corz-AutoCart-Integration.zip.part-01
+          cat Corz-AutoCart-Integration.zip.part-* > Corz-AutoCart-Integration.zip
           unzip -q Corz-AutoCart-Integration.zip
           test -f Corz-AutoCart-Integration/libs/CorzClient-Built.jar
           test -f Corz-AutoCart-Integration/src/main/java/com/example/autocart/AutoCart.java
