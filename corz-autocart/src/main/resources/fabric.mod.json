@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "corzclient",
+  "version": "${version}",
+  "name": "CorzClient + AutoCart",
+  "description": "CorzClient with AutoCart integrated.",
+  "authors": ["Corz", "AutoCart integration"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/corzclient/textures/corz_logo.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.corz.client.CorzClient", "com.example.autocart.AutoCartClient"] },
+  "mixins": ["corz-client.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+}
